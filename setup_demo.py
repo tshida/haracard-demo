@@ -12,7 +12,7 @@ from cards.models import Scholar, Card, PrimaryRef, Keyword
 # --- Scholar ---
 hara, _ = Scholar.objects.get_or_create(
     slug='hara',
-    defaults={'name': '原實', 'name_en': 'Hara Minoru', 'description': 'インド学者。ヴェーダ・サンスクリット文献研究。'}
+    defaults={'name': '原實', 'name_en': 'Hara Minoru'}
 )
 
 # --- Cards ---
