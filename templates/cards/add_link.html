@@ -1,0 +1,26 @@
+{% extends "cards/base.html" %}
+{% block title %}リンク追加: {{ card.card_id }}{% endblock %}
+
+{% block content %}
+<div style="margin-bottom:1rem;">
+  <a href="{% url 'cards:detail' card.card_id %}" class="btn btn-secondary btn-sm">← キャンセル</a>
+</div>
+
+<div class="card-box">
+  <div style="font-size:1rem;font-weight:bold;color:#5a1a1a;margin-bottom:1rem;">
+    カード間リンクを追加 — <span style="font-family:monospace;">{{ card.card_id }}</span>
+    (<em>{{ card.headword }}</em>)
+  </div>
+  <form method="post">
+    {% csrf_token %}
+    {% for field in form %}
+      <div class="form-group">
+        <label>{{ field.label }}</label>
+        {{ field }}
+        {% if field.errors %}<p style="color:#c0392b;font-size:0.8rem;">{{ field.errors.as_text }}</p>{% endif %}
+      </div>
+    {% endfor %}
+    <button type="submit" class="btn btn-primary">追加</button>
+  </form>
+</div>
+{% endblock %}

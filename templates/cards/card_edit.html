@@ -1,0 +1,67 @@
+{% extends "cards/base.html" %}
+{% block title %}編集: {{ card.card_id }} — 研究カード{% endblock %}
+
+{% block content %}
+<div style="display:flex;gap:0.5rem;margin-bottom:1rem;">
+  <a href="{% url 'cards:detail' card.card_id %}" class="btn btn-secondary btn-sm">← キャンセル</a>
+  <a href="{% url 'cards:history' card.card_id %}" class="btn btn-secondary btn-sm">編集履歴</a>
+</div>
+
+<div class="card-box">
+  <div style="font-size:1rem;font-weight:bold;color:#5a1a1a;margin-bottom:1rem;">
+    編集: <span style="font-family:monospace;">{{ card.card_id }}</span>
+    <span style="font-size:0.82rem;color:#888;font-weight:normal;margin-left:0.5rem;">
+      作業者: {{ request.user.username }}
+    </span>
+  </div>
+
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+
+    <div class="section-title">基本情報</div>
+    {% for field in form %}
+      <div class="form-group">
+        <label>{{ field.label }}{% if field.field.required %} *{% endif %}</label>
+        {{ field }}
+        {% if field.errors %}<p style="color:#c0392b;font-size:0.8rem;">{{ field.errors.as_text }}</p>{% endif %}
+        {% if field.help_text %}<p style="font-size:0.78rem;color:#888;">{{ field.help_text }}</p>{% endif %}
+      </div>
+    {% endfor %}
+
+    <div class="section-title">一次文献 / Primary References</div>
+    {{ pref_formset.management_form }}
+    {% for pform in pref_formset %}
+      <div style="border:1px solid #eee;padding:0.6rem;border-radius:3px;margin-bottom:0.5rem;background:#faf8f4;">
+        <div style="display:grid;grid-template-columns:3fr 1fr 1fr 2fr 0.5fr;gap:0.4rem;align-items:end;">
+          {% for field in pform %}
+            <div class="form-group" style="margin-bottom:0;">
+              <label style="font-size:0.78rem;">{{ field.label }}</label>
+              {{ field }}
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    {% endfor %}
+
+    <div class="section-title">二次文献 / Secondary References</div>
+    {{ sref_formset.management_form }}
+    {% for sform in sref_formset %}
+      <div style="border:1px solid #eee;padding:0.6rem;border-radius:3px;margin-bottom:0.5rem;background:#faf8f4;">
+        <div style="display:grid;grid-template-columns:2fr 1fr 2fr 1fr 1fr 1fr 0.5fr;gap:0.4rem;align-items:end;">
+          {% for field in sform %}
+            <div class="form-group" style="margin-bottom:0;">
+              <label style="font-size:0.78rem;">{{ field.label }}</label>
+              {{ field }}
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    {% endfor %}
+
+    <div style="margin-top:1.2rem;display:flex;gap:0.5rem;">
+      <button type="submit" class="btn btn-primary">保存</button>
+      <a href="{% url 'cards:detail' card.card_id %}" class="btn btn-secondary">キャンセル</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,81 @@
+{% extends "cards/base.html" %}
+{% block title %}カード検索 — 研究カード・データベース{% endblock %}
+
+{% block content %}
+<div style="background:#fff;border:1px solid #ccc;border-radius:4px;padding:1.2rem;margin-bottom:1.5rem;box-shadow:0 2px 6px rgba(0,0,0,0.06);">
+  <div style="font-size:1rem;font-weight:bold;color:#5a1a1a;margin-bottom:0.8rem;border-bottom:1px solid #e0d0c0;padding-bottom:0.4rem;">検索 / Search</div>
+  <form method="get">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.6rem 1rem;">
+      <div class="form-group">
+        <label>見出し語 / Headword</label>
+        <input type="text" name="q" value="{{ q }}" placeholder="例: Harivamśa / harivaMza (HK)">
+      </div>
+      <div class="form-group">
+        <label>著者 / Author</label>
+        <input type="text" name="author" value="{{ author }}" placeholder="例: Pendse / Podzeit">
+      </div>
+      <div class="form-group">
+        <label>学者 / Scholar</label>
+        <select name="scholar">
+          <option value="">— すべて / All —</option>
+          {% for s in scholars %}
+            <option value="{{ s.slug }}" {% if scholar_slug == s.slug %}selected{% endif %}>{{ s.name }}（{{ s.name_en }}）</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label>言語 / Language</label>
+        <select name="lang">
+          <option value="">— すべて / All —</option>
+          <option value="en" {% if language == 'en' %}selected{% endif %}>English</option>
+          <option value="de" {% if language == 'de' %}selected{% endif %}>Deutsch</option>
+          <option value="ja" {% if language == 'ja' %}selected{% endif %}>日本語</option>
+          <option value="sa" {% if language == 'sa' %}selected{% endif %}>Sanskrit</option>
+        </select>
+      </div>
+    </div>
+    <div style="margin-top:0.6rem;display:flex;gap:0.5rem;">
+      <button type="submit" class="btn btn-primary">検索 / Search</button>
+      <a href="{% url 'cards:list' %}" class="btn btn-secondary">リセット</a>
+    </div>
+  </form>
+</div>
+
+<div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:0.6rem;">
+  <span style="font-size:0.9rem;color:#555;">
+    {% if q or author or scholar_slug or language %}検索結果{% else %}全カード{% endif %}
+  </span>
+  <span style="font-size:0.82rem;color:#888;">{{ cards|length }} 件</span>
+</div>
+
+{% if not user.is_authenticated %}
+  <p style="font-size:0.82rem;color:#888;margin-bottom:0.8rem;">※ 公開カードのみ表示しています。<a href="{% url 'cards:login' %}">ログイン</a>すると全カードを閲覧・編集できます。</p>
+{% endif %}
+
+<ul style="list-style:none;">
+  {% for card in cards %}
+  <li style="background:#fff;border:1px solid #ddd;border-radius:3px;margin-bottom:0.6rem;padding:0.7rem 1rem;display:flex;gap:1rem;align-items:flex-start;">
+    {% if card.image_front %}
+      <img src="{{ card.image_front.url }}" style="width:80px;flex-shrink:0;border:1px solid #ddd;" alt="{{ card.card_id }}">
+    {% else %}
+      <div style="width:80px;flex-shrink:0;background:#e8e0d5;border:1px solid #ddd;display:flex;align-items:center;justify-content:center;font-size:0.7rem;color:#aaa;min-height:56px;">画像なし</div>
+    {% endif %}
+    <div style="flex:1;min-width:0;">
+      <div>
+        <a class="headword" href="{% url 'cards:detail' card.card_id %}">{{ card.headword }}</a>
+        <span style="font-family:monospace;font-size:0.75rem;color:#999;margin-left:0.5rem;">{{ card.card_id }}</span>
+        <span class="badge badge-scholar-{{ card.scholar.slug }}">{{ card.scholar.name }}</span>
+      </div>
+      <p style="font-size:0.85rem;color:#444;margin-top:0.25rem;font-family:Georgia,serif;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;">{{ card.transcription }}</p>
+      <div style="margin-top:0.3rem;font-size:0.78rem;color:#888;display:flex;flex-wrap:wrap;gap:0.4rem;">
+        <span class="badge badge-lang">{{ card.get_language_display }}</span>
+        <span class="badge badge-type">{{ card.get_card_type_display }}</span>
+        {% for kw in card.keywords.all %}<span>{{ kw.name }}</span>{% endfor %}
+      </div>
+    </div>
+  </li>
+  {% empty %}
+    <li style="padding:2rem;text-align:center;color:#888;">該当するカードが見つかりませんでした。</li>
+  {% endfor %}
+</ul>
+{% endblock %}

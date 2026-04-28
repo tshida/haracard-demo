@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}原實・辻直四郎 研究カード・データベース{% endblock %}</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: "Helvetica Neue", Arial, "Hiragino Kaku Gothic ProN", sans-serif; font-size: 15px; line-height: 1.7; color: #222; background: #f5f3ee; }
+
+    header { background: #5a1a1a; color: #fff; padding: 0 2rem; }
+    header .inner { max-width: 1000px; margin: 0 auto; padding: 1.2rem 0; display: flex; justify-content: space-between; align-items: center; }
+    header h1 { font-size: 1.15rem; font-weight: normal; letter-spacing: 0.04em; }
+    header .subtitle { font-size: 0.8rem; opacity: 0.75; margin-top: 0.2rem; }
+    .header-user { font-size: 0.82rem; color: #ffd; white-space: nowrap; }
+    .header-user a { color: #ffd; }
+
+    nav { background: #7a2a2a; }
+    nav .inner { max-width: 1000px; margin: 0 auto; display: flex; }
+    nav a { color: #ffd; text-decoration: none; padding: 0.45rem 1.1rem; font-size: 0.85rem; border-right: 1px solid rgba(255,255,255,0.15); transition: background 0.15s; }
+    nav a:hover, nav a.active { background: rgba(255,255,255,0.15); }
+
+    main { max-width: 1000px; margin: 2rem auto; padding: 0 1.5rem; }
+
+    .messages { list-style: none; margin-bottom: 1rem; }
+    .messages li { padding: 0.5rem 1rem; border-radius: 3px; margin-bottom: 0.4rem; }
+    .messages li.success { background: #d4edda; border: 1px solid #c3e6cb; color: #155724; }
+    .messages li.error { background: #f8d7da; border: 1px solid #f5c6cb; color: #721c24; }
+
+    .btn { display: inline-block; padding: 0.45rem 1.1rem; border-radius: 3px; font-size: 0.88rem; cursor: pointer; text-decoration: none; border: none; }
+    .btn-primary { background: #7a2a2a; color: #fff; }
+    .btn-primary:hover { background: #5a1a1a; }
+    .btn-secondary { background: #eee; color: #555; border: 1px solid #ccc; }
+    .btn-secondary:hover { background: #e0e0e0; }
+    .btn-danger { background: #c0392b; color: #fff; }
+    .btn-danger:hover { background: #a93226; }
+    .btn-sm { padding: 0.25rem 0.7rem; font-size: 0.78rem; }
+
+    .card-box { background: #fff; border: 1px solid #ddd; border-radius: 3px; padding: 1rem 1.2rem; margin-bottom: 1rem; }
+    .headword { font-family: Georgia, serif; font-style: italic; font-size: 1.1rem; font-weight: bold; color: #5a1a1a; text-decoration: none; }
+    .headword:hover { text-decoration: underline; }
+    .badge { display: inline-block; font-size: 0.75rem; border-radius: 2px; padding: 0.05rem 0.4rem; margin-right: 0.3rem; }
+    .badge-scholar-hara { background: #f0ebe3; border: 1px solid #d4c4a0; color: #664; }
+    .badge-scholar-tsuji { background: #e8f0e8; border: 1px solid #90b090; color: #446; }
+    .badge-lang { background: #e8eef8; border: 1px solid #90a0c0; }
+    .badge-type { background: #f5f0f0; border: 1px solid #c0a0a0; }
+
+    table.hist { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+    table.hist th { background: #7a2a2a; color: #fff; padding: 0.4rem 0.6rem; text-align: left; }
+    table.hist td { padding: 0.4rem 0.6rem; border-bottom: 1px solid #eee; vertical-align: top; }
+    table.hist tr:hover td { background: #faf8f4; }
+
+    .form-group { margin-bottom: 1rem; }
+    .form-group label { display: block; font-size: 0.85rem; color: #555; margin-bottom: 0.25rem; }
+    .form-group input[type=text], .form-group input[type=password], .form-group select, .form-group textarea { width: 100%; padding: 0.45rem 0.7rem; border: 1px solid #ccc; border-radius: 3px; font-size: 0.9rem; font-family: inherit; background: #faf8f4; }
+    .form-group input:focus, .form-group select:focus, .form-group textarea:focus { outline: none; border-color: #7a2a2a; }
+    .font-serif { font-family: Georgia, serif; }
+
+    .section-title { font-size: 0.9rem; font-weight: bold; color: #5a1a1a; border-bottom: 1px solid #e0d0c0; padding-bottom: 0.3rem; margin: 1.2rem 0 0.6rem; }
+    .link-row { display: flex; align-items: center; gap: 0.5rem; font-size: 0.85rem; margin-bottom: 0.4rem; }
+    .link-arrow { color: #999; }
+
+    footer { text-align: center; padding: 1.5rem; font-size: 0.78rem; color: #888; border-top: 1px solid #ddd; margin-top: 3rem; }
+    footer a { color: #7a2a2a; text-decoration: none; }
+
+    @media (max-width: 600px) { header .inner { flex-direction: column; gap: 0.4rem; } }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="inner">
+    <div>
+      <h1>原實・辻直四郎 研究カード・データベース</h1>
+      <div class="subtitle">Hara Minoru / Tsuji Naoshiro Index Card Database — 作業用システム</div>
+    </div>
+    <div class="header-user">
+      {% if user.is_authenticated %}
+        {% if user.username == 'guest' %}
+          <span style="background:#c0392b;color:#fff;font-size:0.72rem;padding:0.1rem 0.4rem;border-radius:2px;margin-right:0.4rem;">GUEST</span>
+        {% endif %}
+        {{ user.username }} &nbsp;|&nbsp; <a href="{% url 'cards:logout' %}">ログアウト</a>
+      {% else %}
+        <a href="{% url 'cards:login' %}">ログイン</a>
+      {% endif %}
+    </div>
+  </div>
+</header>
+
+<nav>
+  <div class="inner">
+    <a href="{% url 'cards:list' %}" {% if request.resolver_match.url_name == 'list' %}class="active"{% endif %}>検索 / Search</a>
+    {% if user.is_authenticated %}
+      <a href="/admin/">管理画面 / Admin</a>
+    {% endif %}
+  </div>
+</nav>
+
+<main>
+  {% if messages %}
+    <ul class="messages">
+      {% for message in messages %}
+        <li class="{{ message.tags }}">{{ message }}</li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+
+  {% block content %}{% endblock %}
+</main>
+
+<footer>
+  <p>原實・辻直四郎 研究カード・データベース（作業用）</p>
+  <p><a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,56 @@
+{% extends "cards/base.html" %}
+{% block title %}編集履歴: {{ card.card_id }} — 研究カード{% endblock %}
+
+{% block content %}
+<div style="display:flex;gap:0.5rem;margin-bottom:1rem;">
+  <a href="{% url 'cards:detail' card.card_id %}" class="btn btn-secondary btn-sm">← カード詳細</a>
+</div>
+
+<div class="card-box">
+  <div style="font-size:1rem;font-weight:bold;color:#5a1a1a;margin-bottom:0.8rem;">
+    編集履歴: <span style="font-family:monospace;">{{ card.card_id }}</span>
+    — <em>{{ card.headword }}</em>
+  </div>
+
+  <table class="hist">
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>日時</th>
+        <th>作業者</th>
+        <th>操作</th>
+        <th>見出し語</th>
+        <th>公開</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for h in history %}
+      <tr>
+        <td style="font-family:monospace;color:#aaa;">{{ h.history_id }}</td>
+        <td style="white-space:nowrap;">{{ h.history_date|date:"Y-m-d H:i" }}</td>
+        <td>
+          {% if h.history_user %}
+            <strong>{{ h.history_user.username }}</strong>
+          {% else %}
+            <span style="color:#aaa;">—</span>
+          {% endif %}
+        </td>
+        <td>
+          {% if h.history_type == '+' %}
+            <span style="color:#27ae60;">新規作成</span>
+          {% elif h.history_type == '~' %}
+            <span style="color:#2980b9;">編集</span>
+          {% else %}
+            <span style="color:#c0392b;">削除</span>
+          {% endif %}
+        </td>
+        <td style="font-family:Georgia,serif;font-style:italic;">{{ h.headword }}</td>
+        <td>{% if h.is_public %}✓{% else %}—{% endif %}</td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="6" style="text-align:center;color:#aaa;padding:1rem;">履歴がありません</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
